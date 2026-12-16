@@ -25,7 +25,7 @@ export function ProductModal({
   onAddToInquiry,
 }: ProductModalProps) {
   const [selectedFinish, setSelectedFinish] = useState<TimberFinish>(
-    item.finishes[0]
+    item.finishes[0] ?? 'Natural White Oak'
   );
   const [quantity, setQuantity] = useState(1);
   const [customNote, setCustomNote] = useState('');
@@ -155,12 +155,20 @@ export function ProductModal({
                   Timber Finish: {selectedFinish}
                 </span>
                 <span className="text-[#5C5B55]">
-                  {TIMBER_FINISH_SWATCHES[selectedFinish].note}
+                  {(
+                    TIMBER_FINISH_SWATCHES[selectedFinish] ??
+                    TIMBER_FINISH_SWATCHES['Natural White Oak']
+                  ).note}
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {item.finishes.map((finish) => {
-                  const swatch = TIMBER_FINISH_SWATCHES[finish];
+                {(item.finishes.length > 0
+                  ? item.finishes
+                  : (['Natural White Oak'] as TimberFinish[])
+                ).map((finish) => {
+                  const swatch =
+                    TIMBER_FINISH_SWATCHES[finish] ??
+                    TIMBER_FINISH_SWATCHES['Natural White Oak'];
                   const active = selectedFinish === finish;
                   return (
                     <button

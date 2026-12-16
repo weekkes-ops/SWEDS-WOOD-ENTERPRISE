@@ -67,6 +67,13 @@ async function startServer() {
   app.use(express.json({limit: '7mb'}));
 
   app.use('/uploads', express.static(uploadsDir, {maxAge: '7d'}));
+  app.use('/uploads', (_req, res) => {
+    res.status(404).end();
+  });
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ok: true});
+  });
 
   app.post('/api/uploads', async (req, res) => {
     const authHeader = req.headers.authorization || '';
@@ -103,6 +110,25 @@ async function startServer() {
 
     res.json({url: `/uploads/${filename}`});
   });
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({error: 'API route not found.'});
+  });
+
+  app.use(
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      next: express.NextFunction
+    ) => {
+      if (err instanceof SyntaxError && 'status' in err && err.status === 400) {
+        res.status(400).json({error: 'Invalid JSON request payload.'});
+        return;
+      }
+      next(err);
+    }
+  );
 
   if (process.env.NODE_ENV !== 'production') {
     const {createServer} = await import('vite');

@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {
   ElevationType,
   TIMBER_FINISH_SWATCHES,
@@ -277,6 +277,10 @@ export function CatalogVisual({
   forceElevation = false,
 }: CatalogVisualProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [image]);
 
   if (!image || failed || forceElevation) {
     return (

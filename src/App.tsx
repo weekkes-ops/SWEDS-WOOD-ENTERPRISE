@@ -562,7 +562,7 @@ export default function App() {
                         image={item.image}
                         alt={`${item.name} — ${item.category}`}
                         elevationType={item.elevationType}
-                        finish={item.finishes[0]}
+                        finish={item.finishes[0] ?? 'Natural White Oak'}
                         dimensions={item.dimensions}
                       />
                     </button>
@@ -611,7 +611,7 @@ export default function App() {
                           onClick={() =>
                             handleAddToInquiry(
                               item,
-                              item.finishes[0],
+                              item.finishes[0] ?? 'Natural White Oak',
                               1,
                               '',
                               false

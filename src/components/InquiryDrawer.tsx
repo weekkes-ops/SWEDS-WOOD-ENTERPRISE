@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {Check, Minus, Plus, Trash2, X} from 'lucide-react';
 import {FurnitureItem, TimberFinish} from '../data/catalog';
-import {submitInquiryToFirestore} from '../lib/firebase';
+import {formatReadableError, submitInquiryToFirestore} from '../lib/firebase';
 
 export interface InquiryLineItem {
   key: string;
@@ -72,8 +72,14 @@ export function InquiryDrawer({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !phone.trim()) {
-      setError('Please enter your name, email address, and phone number.');
+    if (
+      fullName.trim().length < 2 ||
+      email.trim().length < 3 ||
+      phone.trim().length < 4
+    ) {
+      setError(
+        'Please enter your full name, a valid email address, and a phone number (at least 4 characters).'
+      );
       return;
     }
     setError('');
@@ -140,9 +146,10 @@ export function InquiryDrawer({
       setMessage('');
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to submit inquiry right now. Please try again.'
+        formatReadableError(
+          err,
+          'Unable to submit inquiry right now. Please try again.'
+        )
       );
     } finally {
       setSubmitting(false);

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {User} from 'firebase/auth';
 import {
   Check,
@@ -39,6 +39,7 @@ import {
   adminUpdateInquiryStatus,
   adminUpdateProduct,
   adminUpdateService,
+  formatReadableError,
   signInAdminWithGoogle,
   signOutAdmin,
   uploadAdminPhoto,
@@ -109,22 +110,48 @@ export function AdminStudioModal({
   );
   const [uploadingSvcPhoto, setUploadingSvcPhoto] = useState(false);
 
-  useEffect(() => {
-    if (isOpen && isAdmin && activeTab === 'inquiries') {
-      void loadInquiries();
-    }
-  }, [isOpen, isAdmin, activeTab]);
-
-  if (!isOpen) return null;
-
-  const loadInquiries = async () => {
+  const loadInquiries = useCallback(async () => {
     try {
       const list = await adminFetchInquiries();
       setInquiries(list);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Could not load inquiries.'
+        formatReadableError(err, 'Could not load inquiries.')
       );
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isOpen && isAdmin && activeTab === 'inquiries') {
+      void loadInquiries();
+    }
+  }, [isOpen, isAdmin, activeTab, loadInquiries]);
+
+  if (!isOpen) return null;
+
+  const handleAdminSignIn = async () => {
+    setErrorMsg(null);
+    setBusy(true);
+    try {
+      await signInAdminWithGoogle();
+    } catch (err) {
+      setErrorMsg(
+        formatReadableError(
+          err,
+          'Unable to complete Google sign-in. Please try again.'
+        )
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAdminSignOut = async () => {
+    setErrorMsg(null);
+    try {
+      await signOutAdmin();
+    } catch (err) {
+      setErrorMsg(formatReadableError(err, 'Unable to sign out right now.'));
     }
   };
 
@@ -251,8 +278,17 @@ export function AdminStudioModal({
     if (!user || !isAdmin) return;
     setErrorMsg(null);
     setFeedback(null);
-    if (!prodName.trim() || !prodSku.trim() || !prodDescription.trim()) {
-      setErrorMsg('Product name, SKU, and description are required.');
+    if (
+      prodName.trim().length < 2 ||
+      prodSku.trim().length < 2 ||
+      prodDescription.trim().length < 2 ||
+      prodDimensions.trim().length < 2 ||
+      prodLeadTime.trim().length < 2 ||
+      prodMaterials.trim().length < 2
+    ) {
+      setErrorMsg(
+        'Product name, SKU, dimensions, lead time, materials, and description must each be at least 2 characters.'
+      );
       return;
     }
     setBusy(true);
@@ -282,9 +318,7 @@ export function AdminStudioModal({
       resetProductForm();
       await onRefreshCatalog();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to save product.'
-      );
+      setErrorMsg(formatReadableError(err, 'Failed to save product.'));
     } finally {
       setBusy(false);
     }
@@ -316,9 +350,7 @@ export function AdminStudioModal({
       setFeedback(`Removed "${item.name}".`);
       await onRefreshCatalog();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to delete product.'
-      );
+      setErrorMsg(formatReadableError(err, 'Failed to delete product.'));
     } finally {
       setBusy(false);
     }
@@ -329,8 +361,17 @@ export function AdminStudioModal({
     if (!user || !isAdmin) return;
     setErrorMsg(null);
     setFeedback(null);
-    if (!svcTitle.trim() || !svcSummary.trim() || !svcDeliverables.trim()) {
-      setErrorMsg('Service title, summary, and deliverables are required.');
+    if (
+      svcTitle.trim().length < 2 ||
+      svcCategory.trim().length < 2 ||
+      svcSummary.trim().length < 2 ||
+      svcDeliverables.trim().length < 2 ||
+      svcTurnaround.trim().length < 2 ||
+      !svcPriceNote.trim()
+    ) {
+      setErrorMsg(
+        'Please complete all service fields (title, category, summary, deliverables, turnaround, and pricing note).'
+      );
       return;
     }
     setBusy(true);
@@ -354,9 +395,7 @@ export function AdminStudioModal({
       resetServiceForm();
       await onRefreshCatalog();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to save service.'
-      );
+      setErrorMsg(formatReadableError(err, 'Failed to save service.'));
     } finally {
       setBusy(false);
     }
@@ -383,9 +422,7 @@ export function AdminStudioModal({
       setFeedback(`Removed service "${svc.title}".`);
       await onRefreshCatalog();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to delete service.'
-      );
+      setErrorMsg(formatReadableError(err, 'Failed to delete service.'));
     } finally {
       setBusy(false);
     }
@@ -411,9 +448,7 @@ export function AdminStudioModal({
         'Published starter products across all 12 categories and 4 workshop services to the live database.'
       );
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to seed catalog.'
-      );
+      setErrorMsg(formatReadableError(err, 'Failed to seed catalog.'));
     } finally {
       setBusy(false);
     }
@@ -429,9 +464,7 @@ export function AdminStudioModal({
         prev.map((inq) => (inq.id === id ? {...inq, status} : inq))
       );
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to update inquiry status.'
-      );
+      setErrorMsg(formatReadableError(err, 'Failed to update inquiry status.'));
     }
   };
 
@@ -440,9 +473,7 @@ export function AdminStudioModal({
       await adminDeleteInquiry(id);
       setInquiries((prev) => prev.filter((inq) => inq.id !== id));
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Failed to delete inquiry.'
-      );
+      setErrorMsg(formatReadableError(err, 'Failed to delete inquiry.'));
     }
   };
 
@@ -483,7 +514,7 @@ export function AdminStudioModal({
             {user && (
               <button
                 type="button"
-                onClick={() => void signOutAdmin()}
+                onClick={() => void handleAdminSignOut()}
                 className="min-h-[38px] px-3 py-1.5 text-xs font-medium border border-[#E4E1D8] bg-white hover:bg-[#F1EFE9] text-[#171715] rounded-md inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
@@ -517,12 +548,21 @@ export function AdminStudioModal({
                 edit, or remove furniture products, workshop services, and
                 uploaded photos.
               </p>
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="p-3 text-left bg-red-50 border border-red-200 text-red-900 rounded-md text-xs font-medium"
+                >
+                  {errorMsg}
+                </div>
+              )}
               <button
                 type="button"
-                onClick={() => void signInAdminWithGoogle()}
-                className="w-full min-h-[44px] px-5 py-2.5 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors cursor-pointer"
+                disabled={busy}
+                onClick={() => void handleAdminSignIn()}
+                className="w-full min-h-[44px] px-5 py-2.5 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors cursor-pointer disabled:opacity-50"
               >
-                Sign in with Google
+                {busy ? 'Signing in...' : 'Sign in with Google'}
               </button>
             </div>
           ) : !isAdmin ? (
@@ -536,9 +576,17 @@ export function AdminStudioModal({
                 . This account does not have administrator permissions to modify
                 products or services.
               </p>
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="p-3 text-left bg-red-50 border border-red-200 text-red-900 rounded-md text-xs font-medium"
+                >
+                  {errorMsg}
+                </div>
+              )}
               <button
                 type="button"
-                onClick={() => void signOutAdmin()}
+                onClick={() => void handleAdminSignOut()}
                 className="min-h-[40px] px-5 py-2 text-sm font-medium border border-[#E4E1D8] bg-white hover:bg-[#F1EFE9] text-[#171715] rounded-md cursor-pointer"
               >
                 Switch Account

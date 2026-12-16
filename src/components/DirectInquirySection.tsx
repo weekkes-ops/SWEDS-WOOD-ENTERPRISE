@@ -5,7 +5,7 @@ import {
   HOME_CATEGORIES,
   OFFICE_CATEGORIES,
 } from '../data/catalog';
-import {submitInquiryToFirestore} from '../lib/firebase';
+import {formatReadableError, submitInquiryToFirestore} from '../lib/firebase';
 import {SubmittedInquiry} from './InquiryDrawer';
 
 interface DirectInquirySectionProps {
@@ -38,8 +38,14 @@ export function DirectInquirySection({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !phone.trim()) {
-      setFormError('Please provide your name, email address, and phone number.');
+    if (
+      fullName.trim().length < 2 ||
+      email.trim().length < 3 ||
+      phone.trim().length < 4
+    ) {
+      setFormError(
+        'Please provide your full name, a valid email address, and a phone number (at least 4 characters).'
+      );
       return;
     }
     setFormError('');
@@ -103,9 +109,10 @@ export function DirectInquirySection({
       setDetails('');
     } catch (err) {
       setFormError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to submit inquiry right now. Please try again.'
+        formatReadableError(
+          err,
+          'Unable to submit inquiry right now. Please try again.'
+        )
       );
     } finally {
       setSubmitting(false);

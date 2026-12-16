@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {ArrowRight} from 'lucide-react';
 import {ServiceItem} from '../data/catalog';
 
@@ -54,6 +54,10 @@ function ServiceCard({
   onInquire: () => void;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [service.imageUrl]);
 
   return (
     <article className="bg-[#F8F7F4] border border-[#E4E1D8] rounded-lg overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
