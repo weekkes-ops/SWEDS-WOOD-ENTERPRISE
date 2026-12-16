@@ -23,8 +23,8 @@ import {AdminPage} from './pages/AdminPage';
 import {useAppRouter} from './lib/router';
 import {
   checkIsUserAdmin,
-  fetchProductsFromFirestore,
-  fetchServicesFromFirestore,
+  fetchMergedCatalogAndServices,
+  signOutAdmin,
   subscribeToAuth,
   testFirestoreConnection,
 } from './lib/firebase';
@@ -41,10 +41,13 @@ export default function App() {
   );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Firebase Auth & Admin Role State
+  // Firebase Auth & Credential Admin Role State
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
+  const [localAdminUsername, setLocalAdminUsername] = useState<string | null>(
+    null
+  );
 
   // Live Firestore Products & Services (with starter showcase fallback when DB empty)
   const [liveProducts, setLiveProducts] = useState<FurnitureItem[]>([]);
@@ -73,12 +76,9 @@ export default function App() {
 
   const loadCatalogAndServices = useCallback(async () => {
     try {
-      const [prods, svcs] = await Promise.all([
-        fetchProductsFromFirestore(),
-        fetchServicesFromFirestore(),
-      ]);
-      setLiveProducts(prods);
-      setLiveServices(svcs);
+      const {products, services} = await fetchMergedCatalogAndServices();
+      setLiveProducts(products);
+      setLiveServices(services);
     } catch {
       // Fallback to showcase items if initial read fails
     } finally {
@@ -146,6 +146,8 @@ export default function App() {
     };
     document.title = titles[route.page];
   }, [route.page]);
+
+  const effectiveIsAdmin = isAdmin || Boolean(localAdminUsername);
 
   const usingStarterFallback =
     catalogLoaded && liveProducts.length === 0 && liveServices.length === 0;
@@ -235,7 +237,7 @@ export default function App() {
             products={displayedProducts}
             lockedDivision="Home Furniture"
             initialCategory={route.category}
-            isAdmin={isAdmin}
+            isAdmin={effectiveIsAdmin}
             onNavigate={navigate}
             onAddToInquiry={handleAddToInquiry}
           />
@@ -246,7 +248,7 @@ export default function App() {
             products={displayedProducts}
             lockedDivision="Office Furniture"
             initialCategory={route.category}
-            isAdmin={isAdmin}
+            isAdmin={effectiveIsAdmin}
             onNavigate={navigate}
             onAddToInquiry={handleAddToInquiry}
           />
@@ -256,7 +258,7 @@ export default function App() {
           <CatalogPage
             products={displayedProducts}
             initialCategory={route.category}
-            isAdmin={isAdmin}
+            isAdmin={effectiveIsAdmin}
             onNavigate={navigate}
             onAddToInquiry={handleAddToInquiry}
           />
@@ -274,7 +276,7 @@ export default function App() {
         {route.page === 'services' && (
           <ServicesPage
             services={displayedServices}
-            isAdmin={isAdmin}
+            isAdmin={effectiveIsAdmin}
             onNavigate={navigate}
             onInquireService={handleInquireService}
           />
@@ -294,11 +296,17 @@ export default function App() {
           <AdminPage
             user={authUser}
             isAdmin={isAdmin}
+            localAdminUsername={localAdminUsername}
             authLoading={authLoading}
             liveProducts={liveProducts}
             liveServices={liveServices}
             usingStarterFallback={usingStarterFallback}
             onRefreshCatalog={loadCatalogAndServices}
+            onLocalAdminLogin={(username) => setLocalAdminUsername(username)}
+            onSignOut={async () => {
+              await signOutAdmin();
+              setLocalAdminUsername(null);
+            }}
             onNavigate={navigate}
           />
         )}

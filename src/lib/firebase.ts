@@ -41,6 +41,75 @@ googleProvider.setCustomParameters({prompt: 'select_account'});
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'dgookt@gmail.com';
 
+// In-memory Bearer session for Username/Password admin sign-in (never stored in Web Storage)
+let localAdminSession: {token: string; username: string} | null = null;
+
+export function getLocalAdminUsername(): string | null {
+  return localAdminSession?.username ?? null;
+}
+
+export function clearLocalAdminSession(): void {
+  localAdminSession = null;
+}
+
+export async function loginAdminWithCredentials(
+  username: string,
+  password: string
+): Promise<{username: string}> {
+  const res = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({username, password}),
+  });
+  const payload = (await res.json()) as {
+    token?: string;
+    username?: string;
+    error?: string;
+  };
+  if (!res.ok || !payload.token || !payload.username) {
+    throw new Error(
+      payload.error || 'Invalid administrator username or password.'
+    );
+  }
+  localAdminSession = {token: payload.token, username: payload.username};
+  return {username: payload.username};
+}
+
+async function getActiveAdminToken(): Promise<string | null> {
+  if (localAdminSession?.token) {
+    return localAdminSession.token;
+  }
+  if (auth.currentUser) {
+    try {
+      return await auth.currentUser.getIdToken();
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+async function adminApiFetch<T>(
+  url: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const token = await getActiveAdminToken();
+  if (!token) {
+    throw new Error('Administrator sign-in is required.');
+  }
+  const headers = new Headers(options.headers);
+  headers.set('Authorization', `Bearer ${token}`);
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  const res = await fetch(url, {...options, headers});
+  const payload = (await res.json().catch(() => ({}))) as T & {error?: string};
+  if (!res.ok) {
+    throw new Error(payload.error || 'Administrator request failed.');
+  }
+  return payload;
+}
+
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',
@@ -144,7 +213,10 @@ export async function signInAdminWithGoogle(): Promise<User> {
 }
 
 export async function signOutAdmin(): Promise<void> {
-  await signOut(auth);
+  clearLocalAdminSession();
+  if (auth.currentUser) {
+    await signOut(auth);
+  }
 }
 
 export async function checkIsUserAdmin(user: User | null): Promise<boolean> {
@@ -271,11 +343,103 @@ export async function fetchServicesFromFirestore(): Promise<ServiceItem[]> {
   }
 }
 
+export async function fetchServerStorefront(): Promise<{
+  products: FurnitureItem[];
+  deletedProductIds: string[];
+  services: ServiceItem[];
+  deletedServiceIds: string[];
+}> {
+  const res = await fetch('/api/storefront');
+  if (!res.ok) {
+    return {
+      products: [],
+      deletedProductIds: [],
+      services: [],
+      deletedServiceIds: [],
+    };
+  }
+  return (await res.json()) as {
+    products: FurnitureItem[];
+    deletedProductIds: string[];
+    services: ServiceItem[];
+    deletedServiceIds: string[];
+  };
+}
+
+export async function fetchMergedCatalogAndServices(): Promise<{
+  products: FurnitureItem[];
+  services: ServiceItem[];
+}> {
+  const [fsProdsRes, fsSvcsRes, srvStore] = await Promise.all([
+    fetchProductsFromFirestore().catch(() => [] as FurnitureItem[]),
+    fetchServicesFromFirestore().catch(() => [] as ServiceItem[]),
+    fetchServerStorefront().catch(() => ({
+      products: [] as FurnitureItem[],
+      deletedProductIds: [] as string[],
+      services: [] as ServiceItem[],
+      deletedServiceIds: [] as string[],
+    })),
+  ]);
+
+  const deletedProdSet = new Set(srvStore.deletedProductIds);
+  const mergedProdsMap = new Map<string, FurnitureItem>();
+  for (const item of fsProdsRes) {
+    if (!deletedProdSet.has(item.id)) mergedProdsMap.set(item.id, item);
+  }
+  for (const item of srvStore.products) {
+    if (!deletedProdSet.has(item.id)) mergedProdsMap.set(item.id, item);
+  }
+
+  const deletedSvcSet = new Set(srvStore.deletedServiceIds);
+  const mergedSvcsMap = new Map<string, ServiceItem>();
+  for (const svc of fsSvcsRes) {
+    if (!deletedSvcSet.has(svc.id)) mergedSvcsMap.set(svc.id, svc);
+  }
+  for (const svc of srvStore.services) {
+    if (!deletedSvcSet.has(svc.id)) mergedSvcsMap.set(svc.id, svc);
+  }
+
+  return {
+    products: Array.from(mergedProdsMap.values()),
+    services: Array.from(mergedSvcsMap.values()),
+  };
+}
+
 export async function adminCreateProduct(
   payload: ProductPayload,
   uid: string
 ): Promise<string> {
   const id = makeSlugId('prod');
+  if (localAdminSession?.token) {
+    await adminApiFetch('/api/admin/products', {
+      method: 'POST',
+      body: JSON.stringify({...payload, id}),
+    });
+    if (auth.currentUser?.emailVerified) {
+      await setDoc(doc(db, 'products', id), {
+        sku: payload.sku.trim().slice(0, 40),
+        name: payload.name.trim().slice(0, 120),
+        division: payload.division,
+        category: payload.category,
+        guidePrice: Math.max(0, Math.min(1000000, Number(payload.guidePrice) || 0)),
+        dimensions: payload.dimensions.trim().slice(0, 80),
+        leadTime: payload.leadTime.trim().slice(0, 50),
+        materials: payload.materials.trim().slice(0, 300),
+        description: payload.description.trim().slice(0, 1200),
+        finishes: payload.finishes.slice(0, 6),
+        imageUrl: payload.imageUrl.trim().slice(0, 500),
+        elevationType: payload.elevationType.trim().slice(0, 40),
+        ...(payload.availabilityTag?.trim()
+          ? {availabilityTag: payload.availabilityTag.trim().slice(0, 40)}
+          : {}),
+        createdBy: auth.currentUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }).catch(() => undefined);
+    }
+    return id;
+  }
+
   const path = `products/${id}`;
   try {
     const docData: Record<string, unknown> = {
@@ -309,6 +473,32 @@ export async function adminUpdateProduct(
   id: string,
   payload: ProductPayload
 ): Promise<void> {
+  if (localAdminSession?.token) {
+    await adminApiFetch(`/api/admin/products/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+    if (auth.currentUser?.emailVerified) {
+      await updateDoc(doc(db, 'products', id), {
+        sku: payload.sku.trim().slice(0, 40),
+        name: payload.name.trim().slice(0, 120),
+        division: payload.division,
+        category: payload.category,
+        guidePrice: Math.max(0, Math.min(1000000, Number(payload.guidePrice) || 0)),
+        dimensions: payload.dimensions.trim().slice(0, 80),
+        leadTime: payload.leadTime.trim().slice(0, 50),
+        materials: payload.materials.trim().slice(0, 300),
+        description: payload.description.trim().slice(0, 1200),
+        finishes: payload.finishes.slice(0, 6),
+        imageUrl: payload.imageUrl.trim().slice(0, 500),
+        elevationType: payload.elevationType.trim().slice(0, 40),
+        availabilityTag: (payload.availabilityTag || '').trim().slice(0, 40),
+        updatedAt: serverTimestamp(),
+      }).catch(() => undefined);
+    }
+    return;
+  }
+
   const path = `products/${id}`;
   try {
     const updateData: Record<string, unknown> = {
@@ -334,6 +524,16 @@ export async function adminUpdateProduct(
 }
 
 export async function adminDeleteProduct(id: string): Promise<void> {
+  if (localAdminSession?.token) {
+    await adminApiFetch(`/api/admin/products/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (auth.currentUser?.emailVerified) {
+      await deleteDoc(doc(db, 'products', id)).catch(() => undefined);
+    }
+    return;
+  }
+
   const path = `products/${id}`;
   try {
     await deleteDoc(doc(db, 'products', id));
@@ -347,6 +547,28 @@ export async function adminCreateService(
   uid: string
 ): Promise<string> {
   const id = makeSlugId('svc');
+  if (localAdminSession?.token) {
+    await adminApiFetch('/api/admin/services', {
+      method: 'POST',
+      body: JSON.stringify({...payload, id}),
+    });
+    if (auth.currentUser?.emailVerified) {
+      await setDoc(doc(db, 'services', id), {
+        title: payload.title.trim().slice(0, 120),
+        category: payload.category.trim().slice(0, 60),
+        summary: payload.summary.trim().slice(0, 1000),
+        deliverables: payload.deliverables.trim().slice(0, 400),
+        turnaround: payload.turnaround.trim().slice(0, 60),
+        priceNote: payload.priceNote.trim().slice(0, 80),
+        imageUrl: payload.imageUrl.trim().slice(0, 500),
+        createdBy: auth.currentUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }).catch(() => undefined);
+    }
+    return id;
+  }
+
   const path = `services/${id}`;
   try {
     await setDoc(doc(db, 'services', id), {
@@ -371,6 +593,26 @@ export async function adminUpdateService(
   id: string,
   payload: ServicePayload
 ): Promise<void> {
+  if (localAdminSession?.token) {
+    await adminApiFetch(`/api/admin/services/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+    if (auth.currentUser?.emailVerified) {
+      await updateDoc(doc(db, 'services', id), {
+        title: payload.title.trim().slice(0, 120),
+        category: payload.category.trim().slice(0, 60),
+        summary: payload.summary.trim().slice(0, 1000),
+        deliverables: payload.deliverables.trim().slice(0, 400),
+        turnaround: payload.turnaround.trim().slice(0, 60),
+        priceNote: payload.priceNote.trim().slice(0, 80),
+        imageUrl: payload.imageUrl.trim().slice(0, 500),
+        updatedAt: serverTimestamp(),
+      }).catch(() => undefined);
+    }
+    return;
+  }
+
   const path = `services/${id}`;
   try {
     await updateDoc(doc(db, 'services', id), {
@@ -389,6 +631,16 @@ export async function adminUpdateService(
 }
 
 export async function adminDeleteService(id: string): Promise<void> {
+  if (localAdminSession?.token) {
+    await adminApiFetch(`/api/admin/services/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (auth.currentUser?.emailVerified) {
+      await deleteDoc(doc(db, 'services', id)).catch(() => undefined);
+    }
+    return;
+  }
+
   const path = `services/${id}`;
   try {
     await deleteDoc(doc(db, 'services', id));
@@ -404,6 +656,16 @@ export async function adminSeedStarterCatalog(
   existingProductIds: Set<string> = new Set(),
   existingServiceIds: Set<string> = new Set()
 ): Promise<void> {
+  if (localAdminSession?.token) {
+    await adminApiFetch('/api/admin/seed', {
+      method: 'POST',
+      body: JSON.stringify({products, services}),
+    });
+    if (!auth.currentUser?.emailVerified) {
+      return;
+    }
+  }
+
   const path = 'products+services';
   try {
     const batch = writeBatch(db);
@@ -425,7 +687,7 @@ export async function adminSeedStarterCatalog(
         finishes: p.finishes.slice(0, 6),
         imageUrl: (p.image || '').slice(0, 500),
         elevationType: p.elevationType,
-        createdBy: uid,
+        createdBy: auth.currentUser?.uid || uid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       };
@@ -447,7 +709,7 @@ export async function adminSeedStarterCatalog(
         turnaround: s.turnaround.slice(0, 60),
         priceNote: s.priceNote.slice(0, 80),
         imageUrl: s.imageUrl.slice(0, 500),
-        createdBy: uid,
+        createdBy: auth.currentUser?.uid || uid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -458,7 +720,9 @@ export async function adminSeedStarterCatalog(
       await batch.commit();
     }
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+    if (!localAdminSession?.token) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
   }
 }
 
@@ -474,31 +738,101 @@ export async function submitInquiryToFirestore(input: {
   estimatedTotal: number;
 }): Promise<void> {
   const id = input.referenceId;
+  const safeItems = input.itemsSummary
+    .slice(0, 30)
+    .map((item) => item.trim().slice(0, 240));
+  const payload = {
+    referenceId: id.slice(0, 32),
+    fullName: input.fullName.trim().slice(0, 120),
+    email: input.email.trim().slice(0, 160),
+    phone: input.phone.trim().slice(0, 40),
+    projectType: input.projectType,
+    location: input.location.trim().slice(0, 200),
+    message: input.message.trim().slice(0, 2000),
+    itemsSummary:
+      safeItems.length > 0
+        ? safeItems
+        : ['General Catalog Inquiry'],
+    estimatedTotal: Math.max(
+      0,
+      Math.min(10000000, Number(input.estimatedTotal) || 0)
+    ),
+  };
+
+  // Persist to server inquiry desk so username/password admin sees it immediately
+  const serverReq = fetch('/api/inquiries', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  }).catch(() => null);
+
   const path = `inquiries/${id}`;
   try {
-    const safeItems = input.itemsSummary
-      .slice(0, 30)
-      .map((item) => item.trim().slice(0, 240));
     await setDoc(doc(db, 'inquiries', id), {
-      referenceId: id.slice(0, 32),
-      fullName: input.fullName.trim().slice(0, 120),
-      email: input.email.trim().slice(0, 160),
-      phone: input.phone.trim().slice(0, 40),
-      projectType: input.projectType,
-      location: input.location.trim().slice(0, 200),
-      message: input.message.trim().slice(0, 2000),
-      itemsSummary: safeItems.length > 0 ? safeItems : ['General Catalog Inquiry'],
-      estimatedTotal: Math.max(0, Math.min(10000000, Number(input.estimatedTotal) || 0)),
+      ...payload,
       status: 'New',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+    await serverReq;
   } catch (error) {
+    const srvRes = await serverReq;
+    if (srvRes?.ok) return;
     handleFirestoreError(error, OperationType.CREATE, path);
   }
 }
 
 export async function adminFetchInquiries(): Promise<InquiryRecord[]> {
+  if (localAdminSession?.token) {
+    const data = await adminApiFetch<{inquiries: InquiryRecord[]}>(
+      '/api/admin/inquiries'
+    );
+    if (!auth.currentUser?.emailVerified) {
+      return data.inquiries;
+    }
+    try {
+      const q = query(
+        collection(db, 'inquiries'),
+        orderBy('createdAt', 'desc'),
+        limit(50)
+      );
+      const snap = await getDocs(q);
+      const merged = new Map<string, InquiryRecord>();
+      for (const rec of data.inquiries) merged.set(rec.id, rec);
+      for (const d of snap.docs) {
+        if (!merged.has(d.id)) {
+          const item = d.data();
+          const ts = item.createdAt as {toDate?: () => Date} | undefined;
+          merged.set(d.id, {
+            id: d.id,
+            referenceId: String(item.referenceId || d.id),
+            fullName: String(item.fullName || ''),
+            email: String(item.email || ''),
+            phone: String(item.phone || ''),
+            projectType: item.projectType as InquiryRecord['projectType'],
+            location: String(item.location || ''),
+            message: String(item.message || ''),
+            itemsSummary: Array.isArray(item.itemsSummary)
+              ? item.itemsSummary.map(String)
+              : [],
+            estimatedTotal: Number(item.estimatedTotal || 0),
+            status: (item.status || 'New') as InquiryRecord['status'],
+            createdAtText: ts?.toDate
+              ? ts.toDate().toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                })
+              : 'Just now',
+          });
+        }
+      }
+      return Array.from(merged.values());
+    } catch {
+      return data.inquiries;
+    }
+  }
+
   const path = 'inquiries';
   try {
     const q = query(
@@ -543,6 +877,20 @@ export async function adminUpdateInquiryStatus(
   id: string,
   status: InquiryRecord['status']
 ): Promise<void> {
+  if (localAdminSession?.token) {
+    await adminApiFetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({status}),
+    });
+    if (auth.currentUser?.emailVerified) {
+      await updateDoc(doc(db, 'inquiries', id), {
+        status,
+        updatedAt: serverTimestamp(),
+      }).catch(() => undefined);
+    }
+    return;
+  }
+
   const path = `inquiries/${id}`;
   try {
     await updateDoc(doc(db, 'inquiries', id), {
@@ -555,6 +903,16 @@ export async function adminUpdateInquiryStatus(
 }
 
 export async function adminDeleteInquiry(id: string): Promise<void> {
+  if (localAdminSession?.token) {
+    await adminApiFetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (auth.currentUser?.emailVerified) {
+      await deleteDoc(doc(db, 'inquiries', id)).catch(() => undefined);
+    }
+    return;
+  }
+
   const path = `inquiries/${id}`;
   try {
     await deleteDoc(doc(db, 'inquiries', id));
@@ -564,11 +922,10 @@ export async function adminDeleteInquiry(id: string): Promise<void> {
 }
 
 export async function uploadAdminPhoto(dataUrl: string): Promise<string> {
-  const user = auth.currentUser;
-  if (!user) {
+  const token = await getActiveAdminToken();
+  if (!token) {
     throw new Error('Admin sign-in is required to upload photos.');
   }
-  const token = await user.getIdToken();
   const res = await fetch('/api/uploads', {
     method: 'POST',
     headers: {

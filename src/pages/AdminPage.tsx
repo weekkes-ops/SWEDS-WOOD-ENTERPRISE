@@ -40,8 +40,8 @@ import {
   adminUpdateProduct,
   adminUpdateService,
   formatReadableError,
+  loginAdminWithCredentials,
   signInAdminWithGoogle,
-  signOutAdmin,
   uploadAdminPhoto,
 } from '../lib/firebase';
 import {SYSTEM_LOGO_URL} from '../lib/router';
@@ -49,11 +49,14 @@ import {SYSTEM_LOGO_URL} from '../lib/router';
 interface AdminPageProps {
   user: User | null;
   isAdmin: boolean;
+  localAdminUsername: string | null;
   authLoading: boolean;
   liveProducts: FurnitureItem[];
   liveServices: ServiceItem[];
   usingStarterFallback: boolean;
   onRefreshCatalog: () => Promise<void>;
+  onLocalAdminLogin: (username: string) => void;
+  onSignOut: () => Promise<void>;
   onNavigate: (path: string) => void;
 }
 
@@ -62,13 +65,24 @@ type AdminTab = 'products' | 'services' | 'inquiries';
 export function AdminPage({
   user,
   isAdmin,
+  localAdminUsername,
   authLoading,
   liveProducts,
   liveServices,
   usingStarterFallback,
   onRefreshCatalog,
+  onLocalAdminLogin,
+  onSignOut,
   onNavigate,
 }: AdminPageProps) {
+  const isAuthorizedAdmin = isAdmin || Boolean(localAdminUsername);
+  const activeActorId =
+    user?.uid || (localAdminUsername ? `local:${localAdminUsername}` : '');
+  const activeAdminLabel =
+    localAdminUsername || user?.email || 'Administrator';
+
+  const [loginUsername, setLoginUsername] = useState('Paul');
+  const [loginPassword, setLoginPassword] = useState('');
   const [activeTab, setActiveTab] = useState<AdminTab>('products');
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
   const [busy, setBusy] = useState(false);
@@ -119,10 +133,37 @@ export function AdminPage({
   }, []);
 
   useEffect(() => {
-    if (isAdmin && activeTab === 'inquiries') {
+    if (isAuthorizedAdmin && activeTab === 'inquiries') {
       void loadInquiries();
     }
-  }, [isAdmin, activeTab, loadInquiries]);
+  }, [isAuthorizedAdmin, activeTab, loadInquiries]);
+
+  const handleCredentialSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    if (!loginUsername.trim() || !loginPassword) {
+      setErrorMsg('Please enter both username and password.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const session = await loginAdminWithCredentials(
+        loginUsername.trim(),
+        loginPassword
+      );
+      setLoginPassword('');
+      onLocalAdminLogin(session.username);
+    } catch (err) {
+      setErrorMsg(
+        formatReadableError(
+          err,
+          'Invalid administrator username or password.'
+        )
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleAdminSignIn = async () => {
     setErrorMsg(null);
@@ -143,8 +184,9 @@ export function AdminPage({
 
   const handleAdminSignOut = async () => {
     setErrorMsg(null);
+    setFeedback(null);
     try {
-      await signOutAdmin();
+      await onSignOut();
     } catch (err) {
       setErrorMsg(formatReadableError(err, 'Unable to sign out right now.'));
     }
@@ -268,7 +310,7 @@ export function AdminPage({
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !isAdmin) return;
+    if (!isAuthorizedAdmin || !activeActorId) return;
     setErrorMsg(null);
     setFeedback(null);
     if (
@@ -305,7 +347,7 @@ export function AdminPage({
         await adminUpdateProduct(editingProductId, payload);
         setFeedback(`Updated product "${prodName}".`);
       } else {
-        await adminCreateProduct(payload, user.uid);
+        await adminCreateProduct(payload, activeActorId);
         setFeedback(`Published new product "${prodName}".`);
       }
       resetProductForm();
@@ -351,7 +393,7 @@ export function AdminPage({
 
   const handleSaveService = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !isAdmin) return;
+    if (!isAuthorizedAdmin || !activeActorId) return;
     setErrorMsg(null);
     setFeedback(null);
     if (
@@ -382,7 +424,7 @@ export function AdminPage({
         await adminUpdateService(editingServiceId, payload);
         setFeedback(`Updated service "${svcTitle}".`);
       } else {
-        await adminCreateService(payload, user.uid);
+        await adminCreateService(payload, activeActorId);
         setFeedback(`Published new service "${svcTitle}".`);
       }
       resetServiceForm();
@@ -422,7 +464,7 @@ export function AdminPage({
   };
 
   const handleSeedStarterData = async () => {
-    if (!user || !isAdmin) return;
+    if (!isAuthorizedAdmin || !activeActorId) return;
     setErrorMsg(null);
     setFeedback(null);
     setBusy(true);
@@ -432,7 +474,7 @@ export function AdminPage({
       await adminSeedStarterCatalog(
         CATALOG_ITEMS,
         STARTER_SERVICES,
-        user.uid,
+        activeActorId,
         existingProdIds,
         existingSvcIds
       );
@@ -499,7 +541,7 @@ export function AdminPage({
           </div>
 
           <div className="flex items-center gap-3">
-            {user && (
+            {(user || localAdminUsername) && (
               <button
                 type="button"
                 onClick={() => void handleAdminSignOut()}
@@ -524,20 +566,41 @@ export function AdminPage({
         </div>
 
         {/* Auth Gates / Main Studio */}
-        {authLoading ? (
+        {authLoading && !localAdminUsername ? (
           <div className="py-16 bg-white border border-[#E4E1D8] rounded-lg text-center text-sm text-[#5C5B55]">
             Verifying administrator session...
           </div>
-        ) : !user ? (
-          <div className="max-w-md mx-auto my-8 bg-white border border-[#E4E1D8] rounded-lg p-8 text-center space-y-4">
-            <h2 className="font-display text-2xl font-semibold text-[#171715]">
-              Administrator Sign-In Required
-            </h2>
-            <p className="text-sm text-[#5C5B55] leading-relaxed">
-              Only verified SWEDS WOOD ENTERPRISE administrators can add, edit,
-              or remove furniture products, workshop services, and uploaded
-              photos.
-            </p>
+        ) : !isAuthorizedAdmin ? (
+          <div className="max-w-md mx-auto my-8 bg-white border border-[#E4E1D8] rounded-lg p-8 space-y-5">
+            <div className="text-center space-y-2">
+              <h2 className="font-display text-2xl font-semibold text-[#171715]">
+                Administrator Sign-In Required
+              </h2>
+              <p className="text-sm text-[#5C5B55] leading-relaxed">
+                Sign in with your SWEDS WOOD ENTERPRISE administrator
+                credentials to add, edit, or remove products, services, and
+                photos.
+              </p>
+            </div>
+
+            {user && (
+              <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-md text-xs space-y-2">
+                <div>
+                  Google account{' '}
+                  <span className="font-semibold">{user.email}</span> does not
+                  have administrator access. Sign in with administrator
+                  credentials below or switch Google accounts.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleAdminSignOut()}
+                  className="font-medium underline cursor-pointer"
+                >
+                  Sign out Google account
+                </button>
+              </div>
+            )}
+
             {errorMsg && (
               <div
                 role="alert"
@@ -546,40 +609,71 @@ export function AdminPage({
                 {errorMsg}
               </div>
             )}
+
+            <form onSubmit={handleCredentialSignIn} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-username"
+                  className="block text-xs font-medium text-[#171715] mb-1.5"
+                >
+                  Username *
+                </label>
+                <input
+                  id="admin-username"
+                  type="text"
+                  required
+                  autoComplete="username"
+                  value={loginUsername}
+                  onChange={(e) => setLoginUsername(e.target.value)}
+                  placeholder="Enter administrator username"
+                  className="w-full min-h-[42px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="block text-xs font-medium text-[#171715] mb-1.5"
+                >
+                  Password *
+                </label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Enter administrator password"
+                  className="w-full min-h-[42px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full min-h-[44px] px-5 py-2.5 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {busy ? 'Signing in...' : 'Sign In with Username & Password'}
+              </button>
+            </form>
+
+            <div className="relative py-1">
+              <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                <div className="w-full border-t border-[#E4E1D8]" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-2 text-[#5C5B55]">or</span>
+              </div>
+            </div>
+
             <button
               type="button"
               disabled={busy}
               onClick={() => void handleAdminSignIn()}
-              className="w-full min-h-[44px] px-5 py-2.5 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full min-h-[42px] px-5 py-2 text-sm font-medium border border-[#E4E1D8] bg-[#F8F7F4] hover:bg-[#EFECE5] text-[#171715] rounded-md transition-colors cursor-pointer disabled:opacity-50"
             >
-              {busy ? 'Signing in...' : 'Sign in with Google'}
-            </button>
-          </div>
-        ) : !isAdmin ? (
-          <div className="max-w-md mx-auto my-8 bg-white border border-[#E4E1D8] rounded-lg p-8 text-center space-y-4">
-            <h2 className="font-display text-2xl font-semibold text-[#171715]">
-              Administrator Access Denied
-            </h2>
-            <p className="text-sm text-[#5C5B55] leading-relaxed">
-              Signed in as{' '}
-              <span className="font-medium text-[#171715]">{user.email}</span>.
-              This account does not have administrator permissions to modify
-              products or services.
-            </p>
-            {errorMsg && (
-              <div
-                role="alert"
-                className="p-3 text-left bg-red-50 border border-red-200 text-red-900 rounded-md text-xs font-medium"
-              >
-                {errorMsg}
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={() => void handleAdminSignOut()}
-              className="min-h-[40px] px-5 py-2 text-sm font-medium border border-[#E4E1D8] bg-white hover:bg-[#F1EFE9] text-[#171715] rounded-md cursor-pointer"
-            >
-              Switch Account
+              Sign in with Google
             </button>
           </div>
         ) : (
@@ -589,7 +683,7 @@ export function AdminPage({
               <div className="text-xs text-[#5C5B55]">
                 Signed in as{' '}
                 <span className="font-semibold text-[#171715]">
-                  {user.email}
+                  {activeAdminLabel}
                 </span>{' '}
                 ·{' '}
                 {usingStarterFallback
