@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {ArrowRight, ChevronLeft, ChevronRight} from 'lucide-react';
 import {Category, Division, SHOWCASE_IMAGES} from '../data/catalog';
+import {buildCategoryUrl} from '../lib/router';
 
 interface HeroSlide {
   id: string;
@@ -225,7 +226,7 @@ export function HeroCarousel({onSelectCategory}: HeroCarouselProps) {
           </div>
 
           <a
-            href="#catalog"
+            href={buildCategoryUrl(currentSlide.division, currentSlide.category)}
             onClick={(e) => {
               e.preventDefault();
               onSelectCategory(currentSlide.division, currentSlide.category);
