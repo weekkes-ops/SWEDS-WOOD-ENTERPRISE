@@ -146,12 +146,12 @@ export const SHOWCASE_IMAGES = {
   officeDeskChair: '/src/assets/images/office_desk_chair_1797430419143.jpg',
   officeErgonomicChair: '/src/assets/images/office_ergonomic_chair_1797431011420.jpg',
   officeConferenceWorkstation:
-    '/src/assets/images/office_conference_workstation_1797430419163.jpg',
+    '/src/assets/images/office_conference_workstation_black_1797443285066.jpg',
   officeCabinetsCredenza: '/src/assets/images/office_cabinets_credenza_1797431013935.jpg',
   officeReceptionCabinet:
     '/src/assets/images/office_reception_cabinet_1797430420476.jpg',
   serviceJoinery: '/src/assets/images/service_bespoke_joinery_1797431012061.jpg',
-  serviceFitout: '/src/assets/images/service_office_fitout_1797431011731.jpg',
+  serviceFitout: '/src/assets/images/service_office_fitout_black_1797443285488.jpg',
 } as const;
 
 export const STUDIO_IMAGE_PRESETS: Array<{label: string; url: string}> = [
@@ -399,9 +399,9 @@ export const STARTER_SERVICES: ServiceItem[] = [
     summary:
       'End-to-end furnishing packages for executive suites, boardrooms, multi-bay workstations, cabinets, and reception lobbies.',
     deliverables:
-      'Space layout schedule, finish & upholstery curation, cable integration, bulk pricing',
+      'Space layout schedule, finish & upholstery curation, cable integration, turnkey installation',
     turnaround: '3–6 Weeks',
-    priceNote: 'Volume contract rates',
+    priceNote: 'Quotation upon inquiry',
     imageUrl: SHOWCASE_IMAGES.serviceFitout,
   },
   {
@@ -413,7 +413,7 @@ export const STARTER_SERVICES: ServiceItem[] = [
     deliverables:
       'Site survey, protected transit, precision leveling, post-install walkthrough',
     turnaround: 'Scheduled to handover',
-    priceNote: 'Included on full-floor orders',
+    priceNote: 'Quotation upon inquiry',
     imageUrl: SHOWCASE_IMAGES.officeConferenceWorkstation,
   },
   {
@@ -425,7 +425,7 @@ export const STARTER_SERVICES: ServiceItem[] = [
     deliverables:
       'Workshop pickup, joinery tightening, oil or lacquer refinishing, cushion renewal',
     turnaround: '1–2 Weeks',
-    priceNote: 'From $180 per piece',
+    priceNote: 'Quotation upon inquiry',
     imageUrl: SHOWCASE_IMAGES.homeLivingOutdoor,
   },
 ];

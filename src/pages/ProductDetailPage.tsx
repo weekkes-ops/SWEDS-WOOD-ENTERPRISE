@@ -201,11 +201,11 @@ export function ProductDetailPage({
                 <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#171715] leading-tight">
                   {item.name}
                 </h1>
-                <p className="mt-2 text-lg font-medium text-[#171715] tabular-nums">
-                  From ${item.guidePrice.toLocaleString()}{' '}
-                  <span className="text-xs font-normal text-[#5C5B55]">
-                    indicative unit guide
-                  </span>
+                <p className="mt-2 text-sm font-medium text-[#171715] tabular-nums">
+                  <span className="text-[#5C5B55] font-normal">
+                    Standard Dimensions:
+                  </span>{' '}
+                  <span className="font-mono">{item.dimensions}</span>
                 </p>
               </div>
 
@@ -388,8 +388,8 @@ export function ProductDetailPage({
                       <div className="text-sm font-semibold text-[#171715] group-hover:underline underline-offset-4">
                         {rel.name}
                       </div>
-                      <div className="text-xs font-medium text-[#171715] tabular-nums">
-                        From ${rel.guidePrice.toLocaleString()}
+                      <div className="text-xs font-mono text-[#5C5B55] tabular-nums">
+                        {rel.dimensions}
                       </div>
                     </div>
                   </a>

@@ -350,7 +350,10 @@ function validateProductBody(
       ? raw.elevationType.trim().slice(0, 40)
       : 'desk';
   const image = validateSafeImageUrl(raw.imageUrl ?? raw.image);
-  const guidePrice = Number(raw.guidePrice);
+  const guidePrice =
+    raw.guidePrice === undefined || raw.guidePrice === null || raw.guidePrice === ''
+      ? 0
+      : Number(raw.guidePrice);
   const finishes = Array.isArray(raw.finishes)
     ? raw.finishes
         .filter((f): f is string => typeof f === 'string' && f.trim().length > 0)
@@ -425,7 +428,9 @@ function validateServiceBody(
   const turnaround =
     typeof raw.turnaround === 'string' ? raw.turnaround.trim().slice(0, 60) : '';
   const priceNote =
-    typeof raw.priceNote === 'string' ? raw.priceNote.trim().slice(0, 80) : '';
+    typeof raw.priceNote === 'string' && raw.priceNote.trim()
+      ? raw.priceNote.trim().slice(0, 80)
+      : 'Quotation upon inquiry';
   const imageUrl = validateSafeImageUrl(raw.imageUrl);
 
   if (

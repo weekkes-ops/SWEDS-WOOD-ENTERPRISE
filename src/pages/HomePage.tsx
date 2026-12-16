@@ -288,13 +288,11 @@ export function HomePage({
                         </a>
                       </h3>
 
-                      <div className="flex items-baseline justify-between gap-2 pt-1">
-                        <span className="text-xs font-mono text-[#5C5B55] tabular-nums">
-                          {item.dimensions}
-                        </span>
-                        <span className="text-[15px] font-medium text-[#171715] tabular-nums whitespace-nowrap">
-                          From ${item.guidePrice.toLocaleString()}
-                        </span>
+                      <div className="pt-1 text-xs text-[#5C5B55] tabular-nums">
+                        <span className="font-medium text-[#171715]">
+                          Dimensions:
+                        </span>{' '}
+                        <span className="font-mono">{item.dimensions}</span>
                       </div>
                     </div>
 

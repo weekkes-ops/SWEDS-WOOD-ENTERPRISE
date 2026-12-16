@@ -100,8 +100,8 @@ function ServiceCard({
               {service.deliverables}
             </div>
             <div>
-              <span className="font-medium text-[#171715]">Pricing:</span>{' '}
-              {service.priceNote}
+              <span className="font-medium text-[#171715]">Lead Time:</span>{' '}
+              {service.turnaround}
             </div>
           </div>
         </div>

@@ -65,10 +65,7 @@ export function InquiryDrawer({
 
   if (!isOpen) return null;
 
-  const estimatedTotal = items.reduce(
-    (sum, line) => sum + line.item.guidePrice * line.quantity,
-    0
-  );
+  const estimatedTotal = 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -179,7 +176,7 @@ export function InquiryDrawer({
             </h2>
             <p className="text-xs text-[#5C5B55] tabular-nums">
               {items.length} selected {items.length === 1 ? 'piece' : 'pieces'} ·
-              Custom finishes &amp; bulk pricing available
+              Custom finishes &amp; bespoke dimensions available
             </p>
           </div>
           <button
@@ -317,24 +314,12 @@ export function InquiryDrawer({
                           <Plus className="w-3 h-3" />
                         </button>
                       </div>
-                      <div className="text-sm font-medium text-[#171715] tabular-nums">
-                        $
-                        {(
-                          line.item.guidePrice * line.quantity
-                        ).toLocaleString()}
+                      <div className="text-xs font-mono text-[#5C5B55] tabular-nums">
+                        {line.item.dimensions}
                       </div>
                     </div>
                   </div>
                 ))}
-
-                <div className="p-4 bg-[#F1EFE9] border border-[#E4E1D8] rounded-lg flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#5C5B55]">
-                    Indicative Guide Estimate
-                  </span>
-                  <span className="text-base font-semibold text-[#171715] tabular-nums">
-                    ${estimatedTotal.toLocaleString()}
-                  </span>
-                </div>
               </div>
             )}
           </div>

@@ -95,7 +95,6 @@ export function AdminPage({
   const [prodName, setProdName] = useState('');
   const [prodDivision, setProdDivision] = useState<Division>('Home Furniture');
   const [prodCategory, setProdCategory] = useState<Category>('Bed');
-  const [prodPrice, setProdPrice] = useState('1850');
   const [prodDimensions, setProdDimensions] = useState('200 × 90 × 75 cm');
   const [prodLeadTime, setProdLeadTime] = useState('3–4 Weeks');
   const [prodMaterials, setProdMaterials] = useState('Kiln-dried solid hardwood');
@@ -117,7 +116,6 @@ export function AdminPage({
   const [svcSummary, setSvcSummary] = useState('');
   const [svcDeliverables, setSvcDeliverables] = useState('');
   const [svcTurnaround, setSvcTurnaround] = useState('2–4 Weeks');
-  const [svcPriceNote, setSvcPriceNote] = useState('Quoted per specification');
   const [svcImageUrl, setSvcImageUrl] = useState<string>(
     STUDIO_IMAGE_PRESETS[10].url
   );
@@ -198,7 +196,6 @@ export function AdminPage({
     setProdName('');
     setProdDivision('Home Furniture');
     setProdCategory('Bed');
-    setProdPrice('1850');
     setProdDimensions('200 × 90 × 75 cm');
     setProdLeadTime('3–4 Weeks');
     setProdMaterials('Kiln-dried solid hardwood');
@@ -215,7 +212,6 @@ export function AdminPage({
     setSvcSummary('');
     setSvcDeliverables('');
     setSvcTurnaround('2–4 Weeks');
-    setSvcPriceNote('Quoted per specification');
     setSvcImageUrl(STUDIO_IMAGE_PRESETS[10].url);
   };
 
@@ -333,7 +329,7 @@ export function AdminPage({
         name: prodName,
         division: prodDivision,
         category: prodCategory,
-        guidePrice: Number(prodPrice) || 0,
+        guidePrice: 0,
         dimensions: prodDimensions,
         leadTime: prodLeadTime,
         materials: prodMaterials,
@@ -365,7 +361,6 @@ export function AdminPage({
     setProdName(item.name);
     setProdDivision(item.division);
     setProdCategory(item.category);
-    setProdPrice(String(item.guidePrice));
     setProdDimensions(item.dimensions);
     setProdLeadTime(item.leadTime);
     setProdMaterials(item.materials);
@@ -401,11 +396,10 @@ export function AdminPage({
       svcCategory.trim().length < 2 ||
       svcSummary.trim().length < 2 ||
       svcDeliverables.trim().length < 2 ||
-      svcTurnaround.trim().length < 2 ||
-      !svcPriceNote.trim()
+      svcTurnaround.trim().length < 2
     ) {
       setErrorMsg(
-        'Please complete all service fields (title, category, summary, deliverables, turnaround, and pricing note).'
+        'Please complete all service fields (title, category, summary, deliverables, and turnaround).'
       );
       return;
     }
@@ -417,7 +411,7 @@ export function AdminPage({
         summary: svcSummary,
         deliverables: svcDeliverables,
         turnaround: svcTurnaround,
-        priceNote: svcPriceNote,
+        priceNote: 'Quotation upon inquiry',
         imageUrl: svcImageUrl || STUDIO_IMAGE_PRESETS[10].url,
       };
       if (editingServiceId) {
@@ -443,7 +437,6 @@ export function AdminPage({
     setSvcSummary(svc.summary);
     setSvcDeliverables(svc.deliverables);
     setSvcTurnaround(svc.turnaround);
-    setSvcPriceNote(svc.priceNote);
     setSvcImageUrl(svc.imageUrl);
     setActiveTab('services');
   };
@@ -896,22 +889,10 @@ export function AdminPage({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-medium text-[#171715] mb-1">
-                          Guide Price ($)
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          value={prodPrice}
-                          onChange={(e) => setProdPrice(e.target.value)}
-                          className="w-full min-h-[38px] px-3 py-1.5 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md tabular-nums"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-[#171715] mb-1">
-                          Dimensions
+                          Dimensions *
                         </label>
                         <input
                           type="text"
@@ -1107,7 +1088,7 @@ export function AdminPage({
                                   {item.name}
                                 </div>
                                 <div className="text-xs font-mono text-[#5C5B55] tabular-nums">
-                                  ${item.guidePrice.toLocaleString()}
+                                  Dimensions: {item.dimensions}
                                 </div>
                               </div>
                             </div>
@@ -1218,31 +1199,17 @@ export function AdminPage({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-medium text-[#171715] mb-1">
-                        Turnaround Time
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={svcTurnaround}
-                        onChange={(e) => setSvcTurnaround(e.target.value)}
-                        className="w-full min-h-[38px] px-3 py-1.5 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-[#171715] mb-1">
-                        Price Guide Note
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={svcPriceNote}
-                        onChange={(e) => setSvcPriceNote(e.target.value)}
-                        className="w-full min-h-[38px] px-3 py-1.5 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#171715] mb-1">
+                      Turnaround Time
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={svcTurnaround}
+                      onChange={(e) => setSvcTurnaround(e.target.value)}
+                      className="w-full min-h-[38px] px-3 py-1.5 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md"
+                    />
                   </div>
 
                   <div className="space-y-2 pt-2 border-t border-[#E4E1D8]">
@@ -1347,7 +1314,7 @@ export function AdminPage({
                                 {svc.title}
                               </div>
                               <div className="text-xs text-[#5C5B55] truncate">
-                                {svc.priceNote}
+                                {svc.deliverables}
                               </div>
                             </div>
                           </div>

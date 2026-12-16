@@ -32,6 +32,17 @@ import type {
   ServiceItem,
   TimberFinish,
 } from '../data/catalog';
+import {SHOWCASE_IMAGES} from '../data/catalog';
+
+function normalizeShowcaseImageUrl(url: string): string {
+  if (url.includes('office_conference_workstation_1797430419163.jpg')) {
+    return SHOWCASE_IMAGES.officeConferenceWorkstation;
+  }
+  if (url.includes('service_office_fitout_1797431011731.jpg')) {
+    return SHOWCASE_IMAGES.serviceFitout;
+  }
+  return url;
+}
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -304,7 +315,7 @@ export async function fetchProductsFromFirestore(): Promise<FurnitureItem[]> {
         finishes: Array.isArray(data.finishes)
           ? (data.finishes as TimberFinish[])
           : ['Natural White Oak'],
-        image: String(data.imageUrl || ''),
+        image: normalizeShowcaseImageUrl(String(data.imageUrl || '')),
         elevationType: (data.elevationType || 'desk') as ElevationType,
         availabilityTag: data.availabilityTag
           ? String(data.availabilityTag)
@@ -335,7 +346,7 @@ export async function fetchServicesFromFirestore(): Promise<ServiceItem[]> {
         deliverables: String(data.deliverables || ''),
         turnaround: String(data.turnaround || ''),
         priceNote: String(data.priceNote || ''),
-        imageUrl: String(data.imageUrl || ''),
+        imageUrl: normalizeShowcaseImageUrl(String(data.imageUrl || '')),
       };
     });
   } catch (error) {
@@ -387,7 +398,12 @@ export async function fetchMergedCatalogAndServices(): Promise<{
     if (!deletedProdSet.has(item.id)) mergedProdsMap.set(item.id, item);
   }
   for (const item of srvStore.products) {
-    if (!deletedProdSet.has(item.id)) mergedProdsMap.set(item.id, item);
+    if (!deletedProdSet.has(item.id)) {
+      mergedProdsMap.set(item.id, {
+        ...item,
+        image: normalizeShowcaseImageUrl(item.image || ''),
+      });
+    }
   }
 
   const deletedSvcSet = new Set(srvStore.deletedServiceIds);
@@ -396,7 +412,12 @@ export async function fetchMergedCatalogAndServices(): Promise<{
     if (!deletedSvcSet.has(svc.id)) mergedSvcsMap.set(svc.id, svc);
   }
   for (const svc of srvStore.services) {
-    if (!deletedSvcSet.has(svc.id)) mergedSvcsMap.set(svc.id, svc);
+    if (!deletedSvcSet.has(svc.id)) {
+      mergedSvcsMap.set(svc.id, {
+        ...svc,
+        imageUrl: normalizeShowcaseImageUrl(svc.imageUrl || ''),
+      });
+    }
   }
 
   return {
