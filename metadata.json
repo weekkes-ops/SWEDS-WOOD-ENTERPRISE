@@ -1,0 +1,6 @@
+{
+  "name": "SWEDS WOOD ENTERPRISE",
+  "description": "Architectural Home and Office Furniture catalog and direct project inquiry portal for SWEDS WOOD ENTERPRISE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

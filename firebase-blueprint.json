@@ -1,0 +1,316 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A Home or Office furniture product managed exclusively by SWEDS WOOD ENTERPRISE admins.",
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Unique catalog SKU code"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Product display title"
+        },
+        "division": {
+          "type": "string",
+          "enum": ["Home Furniture", "Office Furniture"],
+          "description": "Primary furniture division"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Bed",
+            "Dining",
+            "Living Rooms",
+            "Outdoor Furniture's",
+            "Decorations",
+            "Desks",
+            "Chairs",
+            "Conference Tables",
+            "Workstation",
+            "Cabinets",
+            "Reception Chairs",
+            "Reception Tables"
+          ],
+          "description": "Product category within the division"
+        },
+        "guidePrice": {
+          "type": "number",
+          "description": "Indicative starting unit price in USD"
+        },
+        "dimensions": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Standard product dimensions"
+        },
+        "leadTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "description": "Production turnaround window"
+        },
+        "materials": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300,
+          "description": "Primary timber and hardware materials"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1200,
+          "description": "Detailed product description"
+        },
+        "finishes": {
+          "type": "array",
+          "description": "Available timber finishes (up to 6)"
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Hosted or local asset photo URL"
+        },
+        "elevationType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Fallback architectural elevation key"
+        },
+        "availabilityTag": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Short availability label"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Admin UID who created the product"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sku",
+        "name",
+        "division",
+        "category",
+        "guidePrice",
+        "dimensions",
+        "leadTime",
+        "materials",
+        "description",
+        "finishes",
+        "imageUrl",
+        "elevationType",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "A woodworking, custom sizing, fit-out, or restoration service managed exclusively by admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "deliverables": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "turnaround": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "priceNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "summary",
+        "deliverables",
+        "turnaround",
+        "priceNote",
+        "imageUrl",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Customer product or service quotation inquiry containing PII restricted to admins.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "projectType": {
+          "type": "string",
+          "enum": ["Residential Home", "Corporate Office", "Hospitality / Mixed"]
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "itemsSummary": {
+          "type": "array",
+          "description": "Bounded list of requested items/services (max 30)"
+        },
+        "estimatedTotal": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Quoted", "In Production", "Completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "fullName",
+        "email",
+        "phone",
+        "projectType",
+        "itemsSummary",
+        "estimatedTotal",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized SWEDS WOOD ENTERPRISE administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/Product"
+      },
+      "description": "Publicly readable Home & Office furniture catalog; writable exclusively by admins."
+    },
+    "/services/{serviceId}": {
+      "schema": {
+        "$ref": "#/entities/Service"
+      },
+      "description": "Publicly readable bespoke woodworking and office fit-out services; writable exclusively by admins."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "#/entities/Inquiry"
+      },
+      "description": "Customer quote inquiries; publicly creatable with strict schema validation, readable and updatable exclusively by admins."
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Authorized admin UID registry managed solely by existing admins."
+    }
+  }
+}

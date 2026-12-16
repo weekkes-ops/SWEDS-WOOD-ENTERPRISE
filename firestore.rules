@@ -1,0 +1,236 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection health check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'dgookt@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidDivision(div) {
+      return div in ['Home Furniture', 'Office Furniture'];
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'Bed',
+        'Dining',
+        'Living Rooms',
+        "Outdoor Furniture's",
+        'Decorations',
+        'Desks',
+        'Chairs',
+        'Conference Tables',
+        'Workstation',
+        'Cabinets',
+        'Reception Chairs',
+        'Reception Tables'
+      ];
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'sku', 'name', 'division', 'category', 'guidePrice',
+          'dimensions', 'leadTime', 'materials', 'description',
+          'finishes', 'imageUrl', 'elevationType', 'createdBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sku', 'name', 'division', 'category', 'guidePrice',
+          'dimensions', 'leadTime', 'materials', 'description',
+          'finishes', 'imageUrl', 'elevationType', 'availabilityTag',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 40
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && isValidDivision(data.division)
+        && isValidCategory(data.category)
+        && data.guidePrice is number && data.guidePrice >= 0 && data.guidePrice <= 1000000
+        && data.dimensions is string && data.dimensions.size() >= 2 && data.dimensions.size() <= 80
+        && data.leadTime is string && data.leadTime.size() >= 2 && data.leadTime.size() <= 50
+        && data.materials is string && data.materials.size() >= 2 && data.materials.size() <= 300
+        && data.description is string && data.description.size() >= 2 && data.description.size() <= 1200
+        && data.finishes is list && data.finishes.size() >= 1 && data.finishes.size() <= 6
+        && data.finishes[0] is string && data.finishes[0].size() <= 40
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500
+        && data.elevationType is string && data.elevationType.size() >= 2 && data.elevationType.size() <= 40
+        && (!('availabilityTag' in data) || (data.availabilityTag is string && data.availabilityTag.size() <= 40))
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'summary', 'deliverables',
+          'turnaround', 'priceNote', 'imageUrl', 'createdBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'summary', 'deliverables',
+          'turnaround', 'priceNote', 'imageUrl', 'createdBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1000
+        && data.deliverables is string && data.deliverables.size() >= 2 && data.deliverables.size() <= 400
+        && data.turnaround is string && data.turnaround.size() >= 2 && data.turnaround.size() <= 60
+        && data.priceNote is string && data.priceNote.size() >= 1 && data.priceNote.size() <= 80
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'referenceId', 'fullName', 'email', 'phone',
+          'projectType', 'itemsSummary', 'estimatedTotal',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceId', 'fullName', 'email', 'phone',
+          'projectType', 'location', 'message', 'itemsSummary',
+          'estimatedTotal', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.referenceId) && data.referenceId.size() <= 32
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 40
+        && data.projectType in ['Residential Home', 'Corporate Office', 'Hospitality / Mixed']
+        && (!('location' in data) || (data.location is string && data.location.size() <= 200))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 2000))
+        && data.itemsSummary is list && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 30
+        && data.itemsSummary[0] is string && data.itemsSummary[0].size() <= 240
+        && data.estimatedTotal is number && data.estimatedTotal >= 0 && data.estimatedTotal <= 10000000
+        && data.status in ['New', 'Quoted', 'In Production', 'Completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['email', 'role', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedBy', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role == 'admin'
+        && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // Products: Public read; strictly Admin create/update/delete
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'sku', 'name', 'division', 'category', 'guidePrice',
+          'dimensions', 'leadTime', 'materials', 'description',
+          'finishes', 'imageUrl', 'elevationType', 'availabilityTag',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Services: Public read; strictly Admin create/update/delete
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'summary', 'deliverables',
+          'turnaround', 'priceNote', 'imageUrl', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    // Inquiries: Public create (strict initial state), Admin-only read/update/delete (PII protection)
+    match /inquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().referenceId == existing().referenceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // Admins registry: Admin-only management; signed-in user may check their own admin doc
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(uid)
+        && isValidAdminDoc(incoming())
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+  }
+}
