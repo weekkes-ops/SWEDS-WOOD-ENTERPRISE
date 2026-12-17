@@ -70,7 +70,7 @@ export function HomePage({
                       e.preventDefault();
                       onNavigate('/catalog');
                     }}
-                    className="min-h-[44px] px-6 py-2.5 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                    className="min-h-[44px] px-6 py-2.5 text-sm font-medium bg-[#6B2D2B] hover:bg-[#52211F] text-white rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                   >
                     <span>Explore Full Catalog</span>
                     <ArrowRight className="w-4 h-4" />
@@ -149,7 +149,7 @@ export function HomePage({
                     e.preventDefault();
                     onNavigate('/home-furniture');
                   }}
-                  className="text-xs font-medium text-[#1F352B] hover:underline underline-offset-4 whitespace-nowrap"
+                  className="text-xs font-medium text-[#6B2D2B] hover:underline underline-offset-4 whitespace-nowrap"
                 >
                   Open Home Page →
                 </a>
@@ -189,7 +189,7 @@ export function HomePage({
                     e.preventDefault();
                     onNavigate('/office-furniture');
                   }}
-                  className="text-xs font-medium text-[#1F352B] hover:underline underline-offset-4 whitespace-nowrap"
+                  className="text-xs font-medium text-[#6B2D2B] hover:underline underline-offset-4 whitespace-nowrap"
                 >
                   Open Office Page →
                 </a>
@@ -233,7 +233,7 @@ export function HomePage({
                 e.preventDefault();
                 onNavigate('/catalog');
               }}
-              className="text-sm font-medium text-[#1F352B] hover:underline underline-offset-4 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="text-sm font-medium text-[#6B2D2B] hover:underline underline-offset-4 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <span>Browse all {products.length} catalog pieces</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -255,7 +255,7 @@ export function HomePage({
                       e.preventDefault();
                       onNavigate(productHref);
                     }}
-                    className="block w-full aspect-[4/3] bg-[#F3F1EC] overflow-hidden border-b border-[#E4E1D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F352B]"
+                    className="block w-full aspect-[4/3] bg-[#F3F1EC] overflow-hidden border-b border-[#E4E1D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2D2B]"
                   >
                     <CatalogVisual
                       image={item.image}
@@ -312,7 +312,7 @@ export function HomePage({
                         onClick={() =>
                           onAddToInquiry(item, defaultFinish, 1, '', false)
                         }
-                        className="flex-1 min-h-[40px] px-3 py-2 text-xs font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                        className="flex-1 min-h-[40px] px-3 py-2 text-xs font-medium bg-[#6B2D2B] hover:bg-[#52211F] text-white rounded-md transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Add to Inquiry</span>
@@ -350,7 +350,7 @@ export function HomePage({
                   e.preventDefault();
                   onNavigate('/services');
                 }}
-                className="min-h-[42px] px-5 py-2 text-sm font-medium border border-[#1F352B] text-[#1F352B] hover:bg-[#F1EFE9] rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                className="min-h-[42px] px-5 py-2 text-sm font-medium border border-[#6B2D2B] text-[#6B2D2B] hover:bg-[#F1EFE9] rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap"
               >
                 <span>Explore Workshop Services</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -374,14 +374,14 @@ export function HomePage({
             </div>
             <div>
               <a
-                href="/inquire"
+                href="/contact-us"
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate('/inquire');
+                  onNavigate('/contact-us');
                 }}
-                className="min-h-[42px] px-5 py-2 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                className="min-h-[42px] px-5 py-2 text-sm font-medium bg-[#6B2D2B] hover:bg-[#52211F] text-white rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap"
               >
-                <span>Open Direct Inquiry Page</span>
+                <span>Contact Us &amp; Request Quote</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>

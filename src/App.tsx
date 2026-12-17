@@ -15,9 +15,11 @@ import {
   SubmittedInquiry,
 } from './components/InquiryDrawer';
 import {HomePage} from './pages/HomePage';
+import {AboutPage} from './pages/AboutPage';
 import {CatalogPage} from './pages/CatalogPage';
 import {ProductDetailPage} from './pages/ProductDetailPage';
 import {ServicesPage} from './pages/ServicesPage';
+import {BlogPage} from './pages/BlogPage';
 import {InquiryPage} from './pages/InquiryPage';
 import {AdminPage} from './pages/AdminPage';
 import {useAppRouter} from './lib/router';
@@ -49,7 +51,7 @@ export default function App() {
     null
   );
 
-  // Live Firestore Products & Services (with starter showcase fallback when DB empty)
+  // Live Firestore & Server Products & Services (with starter showcase fallback when empty)
   const [liveProducts, setLiveProducts] = useState<FurnitureItem[]>([]);
   const [liveServices, setLiveServices] = useState<ServiceItem[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
@@ -136,12 +138,14 @@ export default function App() {
   useEffect(() => {
     const titles: Record<typeof route.page, string> = {
       home: 'SWEDS WOOD ENTERPRISE — Bespoke Home & Office Furniture',
+      about: 'About Us — SWEDS WOOD ENTERPRISE',
       'home-furniture': 'Home Furniture — SWEDS WOOD ENTERPRISE',
       'office-furniture': 'Office Furniture — SWEDS WOOD ENTERPRISE',
-      catalog: 'Complete Furniture Catalog — SWEDS WOOD ENTERPRISE',
+      catalog: 'Products Catalog — SWEDS WOOD ENTERPRISE',
       product: 'Product Specification — SWEDS WOOD ENTERPRISE',
       services: 'Workshop & Fit-Out Services — SWEDS WOOD ENTERPRISE',
-      inquire: 'Direct Project Inquiry — SWEDS WOOD ENTERPRISE',
+      blog: 'Blog & Craftsmanship Journal — SWEDS WOOD ENTERPRISE',
+      contact: 'Contact Us — SWEDS WOOD ENTERPRISE',
       admin: 'Admin Studio — SWEDS WOOD ENTERPRISE',
     };
     document.title = titles[route.page];
@@ -232,6 +236,14 @@ export default function App() {
           />
         )}
 
+        {route.page === 'about' && (
+          <AboutPage
+            services={displayedServices}
+            onNavigate={navigate}
+            onInquireService={handleInquireService}
+          />
+        )}
+
         {route.page === 'home-furniture' && (
           <CatalogPage
             products={displayedProducts}
@@ -282,7 +294,9 @@ export default function App() {
           />
         )}
 
-        {route.page === 'inquire' && (
+        {route.page === 'blog' && <BlogPage onNavigate={navigate} />}
+
+        {route.page === 'contact' && (
           <InquiryPage
             inquiryItems={inquiryItems}
             submittedHistory={submittedHistory}
@@ -321,7 +335,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-40 bg-[#171715] text-white px-4 py-3 rounded-lg shadow-lg border border-[#2E2D29] flex items-center gap-4 text-xs"
+          className="fixed bottom-5 right-5 z-40 bg-[#231413] text-white px-4 py-3 rounded-lg shadow-lg border border-[#422321] flex items-center gap-4 text-xs"
         >
           <span>{toastMessage}</span>
           <button
@@ -330,7 +344,7 @@ export default function App() {
               setToastMessage(null);
               setIsDrawerOpen(true);
             }}
-            className="font-semibold text-[#D6C5A9] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
+            className="font-semibold text-[#E5C8BF] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
           >
             View List
           </button>

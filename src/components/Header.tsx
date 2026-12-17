@@ -15,29 +15,28 @@ const NAV_LINKS: Array<{
   match: (route: RouteMatch) => boolean;
 }> = [
   {
-    label: 'Home',
-    path: '/',
-    match: (r) => r.page === 'home',
+    label: 'About Us',
+    path: '/about-us',
+    match: (r) => r.page === 'about' || r.page === 'services',
   },
   {
-    label: 'Home Furniture',
-    path: '/home-furniture',
-    match: (r) => r.page === 'home-furniture',
+    label: 'Products',
+    path: '/catalog',
+    match: (r) =>
+      r.page === 'catalog' ||
+      r.page === 'home-furniture' ||
+      r.page === 'office-furniture' ||
+      r.page === 'product',
   },
   {
-    label: 'Office Furniture',
-    path: '/office-furniture',
-    match: (r) => r.page === 'office-furniture',
+    label: 'Blog',
+    path: '/blog',
+    match: (r) => r.page === 'blog',
   },
   {
-    label: 'Services',
-    path: '/services',
-    match: (r) => r.page === 'services',
-  },
-  {
-    label: 'Inquire',
-    path: '/inquire',
-    match: (r) => r.page === 'inquire',
+    label: 'Contact Us',
+    path: '/contact-us',
+    match: (r) => r.page === 'contact',
   },
 ];
 
@@ -65,7 +64,7 @@ export function Header({
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, '/')}
-          className="inline-flex items-center gap-2.5 font-display text-lg sm:text-xl font-semibold tracking-tight text-[#171715] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F352B] focus-visible:ring-offset-2 rounded-sm"
+          className="inline-flex items-center gap-2.5 font-display text-lg sm:text-xl font-semibold tracking-tight text-[#171715] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2D2B] focus-visible:ring-offset-2 rounded-sm"
         >
           <img
             src={SYSTEM_LOGO_URL}
@@ -75,7 +74,7 @@ export function Header({
           <span>SWEDS WOOD ENTERPRISE</span>
         </a>
 
-        {/* Zone 2: 5 Single-line Page Navigation Links */}
+        {/* Zone 2: 4 Single-line Main Menu Navigation Links */}
         <nav
           aria-label="Primary Navigation"
           className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#5C5B55]"
@@ -88,8 +87,10 @@ export function Header({
                 href={item.path}
                 aria-current={active ? 'page' : undefined}
                 onClick={(e) => handleLinkClick(e, item.path)}
-                className={`hover:text-[#171715] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F352B] rounded-sm ${
-                  active ? 'text-[#171715] underline underline-offset-4' : ''
+                className={`hover:text-[#6B2D2B] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2D2B] rounded-sm ${
+                  active
+                    ? 'text-[#6B2D2B] font-semibold underline underline-offset-4'
+                    : ''
                 }`}
               >
                 {item.label}
@@ -103,7 +104,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenInquiryDrawer}
-            className="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#1F352B] hover:bg-[#172820] transition-colors duration-150 rounded-md whitespace-nowrap shrink-0 tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F352B] focus-visible:ring-offset-2"
+            className="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#6B2D2B] hover:bg-[#52211F] transition-colors duration-150 rounded-md whitespace-nowrap shrink-0 tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2D2B] focus-visible:ring-offset-2"
           >
             {inquiryCount > 0
               ? `Inquiry List (${inquiryCount})`
@@ -113,7 +114,9 @@ export function Header({
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={
+              mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
+            }
             aria-expanded={mobileMenuOpen}
             className="lg:hidden w-10 h-10 flex items-center justify-center rounded-md border border-[#E4E1D8] bg-white text-[#171715] hover:bg-[#F1EFE9] cursor-pointer"
           >
@@ -133,9 +136,27 @@ export function Header({
           className="lg:hidden bg-[#F8F7F4] border-b border-[#E4E1D8] px-4 py-3 space-y-1 shadow-md"
         >
           {[
+            {
+              label: 'Home',
+              path: '/',
+              match: (r: RouteMatch) => r.page === 'home',
+            },
             ...NAV_LINKS,
-            {label: 'Full Catalog', path: '/catalog', match: (r: RouteMatch) => r.page === 'catalog'},
-            {label: 'Admin Studio', path: '/admin', match: (r: RouteMatch) => r.page === 'admin'},
+            {
+              label: 'Home Furniture',
+              path: '/home-furniture',
+              match: (r: RouteMatch) => r.page === 'home-furniture',
+            },
+            {
+              label: 'Office Furniture',
+              path: '/office-furniture',
+              match: (r: RouteMatch) => r.page === 'office-furniture',
+            },
+            {
+              label: 'Admin Studio',
+              path: '/admin',
+              match: (r: RouteMatch) => r.page === 'admin',
+            },
           ].map((item) => {
             const active = item.match(route);
             return (
@@ -145,7 +166,7 @@ export function Header({
                 onClick={(e) => handleLinkClick(e, item.path)}
                 className={`block px-3 py-2.5 rounded-md text-sm font-medium ${
                   active
-                    ? 'bg-[#1F352B] text-white'
+                    ? 'bg-[#6B2D2B] text-white'
                     : 'text-[#171715] hover:bg-[#EFECE5]'
                 }`}
               >

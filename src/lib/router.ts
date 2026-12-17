@@ -5,12 +5,14 @@ export const SYSTEM_LOGO_URL =
 
 export type RouteMatch =
   | {page: 'home'}
+  | {page: 'about'}
   | {page: 'home-furniture'; category?: string}
   | {page: 'office-furniture'; category?: string}
   | {page: 'catalog'; division?: string; category?: string}
   | {page: 'product'; id: string}
   | {page: 'services'}
-  | {page: 'inquire'; service?: string}
+  | {page: 'blog'}
+  | {page: 'contact'; service?: string}
   | {page: 'admin'};
 
 export function parseLocation(
@@ -23,13 +25,16 @@ export function parseLocation(
   const division = params.get('division') || undefined;
   const service = params.get('service') || undefined;
 
+  if (cleanPath === '/about-us') {
+    return {page: 'about'};
+  }
   if (cleanPath === '/home-furniture') {
     return {page: 'home-furniture', category};
   }
   if (cleanPath === '/office-furniture') {
     return {page: 'office-furniture', category};
   }
-  if (cleanPath === '/catalog') {
+  if (cleanPath === '/catalog' || cleanPath === '/products') {
     return {page: 'catalog', division, category};
   }
   if (cleanPath.startsWith('/product/')) {
@@ -41,8 +46,11 @@ export function parseLocation(
   if (cleanPath === '/services') {
     return {page: 'services'};
   }
-  if (cleanPath === '/inquire') {
-    return {page: 'inquire', service};
+  if (cleanPath === '/blog') {
+    return {page: 'blog'};
+  }
+  if (cleanPath === '/contact-us' || cleanPath === '/inquire') {
+    return {page: 'contact', service};
   }
   if (cleanPath === '/admin') {
     return {page: 'admin'};

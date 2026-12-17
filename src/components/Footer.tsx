@@ -9,7 +9,7 @@ interface FooterProps {
 
 export function Footer({onNavigate, onOpenInquiryDrawer}: FooterProps) {
   return (
-    <footer className="bg-[#171715] text-[#F8F7F4] py-12 border-t border-[#2E2D29]">
+    <footer className="bg-[#231413] text-[#F8F7F4] py-12 border-t border-[#422321]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-12 gap-8">
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center gap-3.5">
@@ -22,18 +22,18 @@ export function Footer({onNavigate, onOpenInquiryDrawer}: FooterProps) {
               <div className="font-display text-2xl font-semibold tracking-tight leading-none">
                 SWEDS WOOD ENTERPRISE
               </div>
-              <p className="mt-1 text-xs font-medium text-[#D6C5A9]">
+              <p className="mt-1 text-xs font-medium text-[#E5C8BF]">
                 We think and build together
               </p>
             </div>
           </div>
 
-          <p className="text-sm text-[#B8B5AC] leading-relaxed max-w-sm">
+          <p className="text-sm text-[#D6C7C3] leading-relaxed max-w-sm">
             Architectural residential and commercial timber furniture crafted to
             specification. Direct inquiries, custom dimensions, and turnkey
             office fit-outs.
           </p>
-          <div className="pt-1 space-y-1 text-xs text-[#D6C5A9]">
+          <div className="pt-1 space-y-1 text-xs text-[#E5C8BF]">
             <div>2 Sweds Free Avenue Sussex, Freetown Sierra Leone</div>
             <div>
               Contact:{' '}
@@ -58,7 +58,7 @@ export function Footer({onNavigate, onOpenInquiryDrawer}: FooterProps) {
           >
             Home Furniture
           </a>
-          <ul className="space-y-1.5 text-[#B8B5AC]">
+          <ul className="space-y-1.5 text-[#D6C7C3]">
             {HOME_CATEGORIES.map((cat) => {
               const url = buildCategoryUrl('Home Furniture', cat);
               return (
@@ -90,7 +90,7 @@ export function Footer({onNavigate, onOpenInquiryDrawer}: FooterProps) {
           >
             Office Furniture
           </a>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[#B8B5AC]">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[#D6C7C3]">
             {OFFICE_CATEGORIES.map((cat) => {
               const url = buildCategoryUrl('Office Furniture', cat);
               return (
@@ -112,12 +112,22 @@ export function Footer({onNavigate, onOpenInquiryDrawer}: FooterProps) {
         </div>
       </div>
 
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 mt-10 pt-6 border-t border-[#2E2D29] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9C998F]">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 mt-10 pt-6 border-t border-[#422321] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#C7B3AE]">
         <span>
           © {new Date().getFullYear()} SWEDS WOOD ENTERPRISE. All rights
           reserved.
         </span>
         <div className="flex flex-wrap items-center gap-6">
+          <a
+            href="/about-us"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/about-us');
+            }}
+            className="text-[#F8F7F4] hover:underline underline-offset-4"
+          >
+            About Us
+          </a>
           <a
             href="/catalog"
             onClick={(e) => {
@@ -126,27 +136,27 @@ export function Footer({onNavigate, onOpenInquiryDrawer}: FooterProps) {
             }}
             className="text-[#F8F7F4] hover:underline underline-offset-4"
           >
-            Full Catalog
+            Products
           </a>
           <a
-            href="/services"
+            href="/blog"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('/services');
+              onNavigate('/blog');
             }}
             className="text-[#F8F7F4] hover:underline underline-offset-4"
           >
-            Services
+            Blog
           </a>
           <a
-            href="/inquire"
+            href="/contact-us"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('/inquire');
+              onNavigate('/contact-us');
             }}
             className="text-[#F8F7F4] hover:underline underline-offset-4"
           >
-            Direct Inquiry
+            Contact Us
           </a>
           <button
             type="button"
@@ -161,7 +171,7 @@ export function Footer({onNavigate, onOpenInquiryDrawer}: FooterProps) {
               e.preventDefault();
               onNavigate('/admin');
             }}
-            className="inline-flex items-center gap-1.5 text-[#D6C5A9] hover:text-white hover:underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 text-[#E5C8BF] hover:text-white hover:underline underline-offset-4"
           >
             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Admin Studio</span>

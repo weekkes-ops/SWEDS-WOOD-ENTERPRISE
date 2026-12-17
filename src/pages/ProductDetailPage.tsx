@@ -65,7 +65,7 @@ export function ProductDetailPage({
                 e.preventDefault();
                 onNavigate('/catalog');
               }}
-              className="min-h-[42px] px-5 py-2 text-sm font-medium bg-[#1F352B] text-white rounded-md inline-flex items-center gap-2"
+              className="min-h-[42px] px-5 py-2 text-sm font-medium bg-[#6B2D2B] text-white rounded-md inline-flex items-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Full Catalog</span>
@@ -190,7 +190,7 @@ export function ProductDetailPage({
                 {item.availabilityTag && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#1F352B] font-medium">
+                    <span className="text-[#6B2D2B] font-medium">
                       {item.availabilityTag}
                     </span>
                   </>
@@ -279,7 +279,7 @@ export function ProductDetailPage({
                   value={customNote}
                   onChange={(e) => setCustomNote(e.target.value)}
                   placeholder="e.g. Extend length to 280 cm, add 2 brass power ports"
-                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] placeholder:text-[#8C8A82] focus:outline-none focus:border-[#1F352B]"
+                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] placeholder:text-[#8C8A82] focus:outline-none focus:border-[#6B2D2B]"
                 />
               </div>
             </div>
@@ -319,7 +319,7 @@ export function ProductDetailPage({
                     false
                   )
                 }
-                className="flex-1 min-h-[42px] px-4 py-2 text-sm font-medium border border-[#1F352B] text-[#1F352B] hover:bg-[#F1EFE9] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="flex-1 min-h-[42px] px-4 py-2 text-sm font-medium border border-[#6B2D2B] text-[#6B2D2B] hover:bg-[#F1EFE9] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Add to Inquiry List
               </button>
@@ -335,7 +335,7 @@ export function ProductDetailPage({
                     true
                   )
                 }
-                className="flex-1 min-h-[42px] px-4 py-2 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="flex-1 min-h-[42px] px-4 py-2 text-sm font-medium bg-[#6B2D2B] hover:bg-[#52211F] text-white rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Inquire Directly
               </button>
@@ -356,7 +356,7 @@ export function ProductDetailPage({
                   e.preventDefault();
                   onNavigate(divisionPath);
                 }}
-                className="text-xs font-medium text-[#1F352B] hover:underline underline-offset-4"
+                className="text-xs font-medium text-[#6B2D2B] hover:underline underline-offset-4"
               >
                 View all {item.division} →
               </a>

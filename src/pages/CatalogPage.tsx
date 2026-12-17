@@ -147,7 +147,7 @@ export function CatalogPage({
                   e.preventDefault();
                   onNavigate('/admin');
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F352B] hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B2D2B] hover:underline underline-offset-4"
               >
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
@@ -216,7 +216,7 @@ export function CatalogPage({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search beds, desks, cabinets..."
                 aria-label="Search furniture catalog"
-                className="w-full min-h-[44px] pl-9 pr-8 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] placeholder:text-[#8C8A82] focus:outline-none focus:border-[#1F352B]"
+                className="w-full min-h-[44px] pl-9 pr-8 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] placeholder:text-[#8C8A82] focus:outline-none focus:border-[#6B2D2B]"
               />
               {searchQuery && (
                 <button
@@ -239,7 +239,7 @@ export function CatalogPage({
             onClick={() => handleCategoryClick('All')}
             className={`min-h-[38px] px-3.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'All'
-                ? 'bg-[#1F352B] border-[#1F352B] text-white'
+                ? 'bg-[#6B2D2B] border-[#6B2D2B] text-white'
                 : 'bg-white border-[#E4E1D8] text-[#5C5B55] hover:text-[#171715] hover:border-[#171715]'
             }`}
           >
@@ -261,7 +261,7 @@ export function CatalogPage({
                 onClick={() => handleCategoryClick(category)}
                 className={`min-h-[38px] px-3.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#1F352B] border-[#1F352B] text-white'
+                    ? 'bg-[#6B2D2B] border-[#6B2D2B] text-white'
                     : 'bg-white border-[#E4E1D8] text-[#5C5B55] hover:text-[#171715] hover:border-[#171715]'
                 }`}
               >
@@ -291,15 +291,15 @@ export function CatalogPage({
                     onNavigate(buildCategoryUrl(lockedDivision, 'All'));
                   }
                 }}
-                className="min-h-[40px] px-4 py-2 text-sm font-medium bg-[#1F352B] text-white rounded-md cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-sm font-medium bg-[#6B2D2B] text-white rounded-md cursor-pointer"
               >
                 Reset Filters
               </button>
               <a
-                href="/inquire"
+                href="/contact-us"
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate('/inquire');
+                  onNavigate('/contact-us');
                 }}
                 className="min-h-[40px] px-4 py-2 text-sm font-medium border border-[#E4E1D8] text-[#171715] rounded-md"
               >
@@ -323,7 +323,7 @@ export function CatalogPage({
                       e.preventDefault();
                       onNavigate(productHref);
                     }}
-                    className="block w-full aspect-[4/3] bg-[#F3F1EC] overflow-hidden border-b border-[#E4E1D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F352B]"
+                    className="block w-full aspect-[4/3] bg-[#F3F1EC] overflow-hidden border-b border-[#E4E1D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2D2B]"
                   >
                     <CatalogVisual
                       image={item.image}
@@ -380,7 +380,7 @@ export function CatalogPage({
                         onClick={() =>
                           onAddToInquiry(item, defaultFinish, 1, '', false)
                         }
-                        className="flex-1 min-h-[40px] px-3 py-2 text-xs font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                        className="flex-1 min-h-[40px] px-3 py-2 text-xs font-medium bg-[#6B2D2B] hover:bg-[#52211F] text-white rounded-md transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Add to Inquiry</span>

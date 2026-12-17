@@ -176,7 +176,7 @@ export function HeroCarousel({onSelectCategory}: HeroCarouselProps) {
                   <div className="font-display text-2xl font-semibold">
                     {slide.title}
                   </div>
-                  <p className="mt-1 text-sm text-[#D6C5A9]">{slide.subtitle}</p>
+                  <p className="mt-1 text-sm text-[#E5C8BF]">{slide.subtitle}</p>
                 </div>
               </div>
             )}
@@ -214,7 +214,7 @@ export function HeroCarousel({onSelectCategory}: HeroCarouselProps) {
       <div className="absolute inset-x-0 bottom-0 z-30 p-5 sm:p-6 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-xs text-[#D6C5A9] font-medium">
+            <div className="text-xs text-[#E5C8BF] font-medium">
               {currentSlide.division} · {currentSlide.category}
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white leading-tight">

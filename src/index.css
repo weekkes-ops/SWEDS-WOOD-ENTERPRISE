@@ -11,8 +11,8 @@
   --color-ink: #171715;
   --color-muted: #5c5b55;
   --color-hairline: #e4e1d8;
-  --color-pine: #1f352b;
-  --color-pine-hover: #172820;
+  --color-brand: #6b2d2b;
+  --color-brand-hover: #52211f;
   --color-walnut: #6b4c35;
 }
 
@@ -21,7 +21,7 @@
     scroll-behavior: smooth;
     background-color: var(--color-canvas);
     color: var(--color-ink);
-    font-family: var(--font-sans);
+    font-family: var(--color-sans, var(--font-sans));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

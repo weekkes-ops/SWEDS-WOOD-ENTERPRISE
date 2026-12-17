@@ -191,8 +191,8 @@ export function InquiryDrawer({
 
         <div className="p-6 space-y-6 flex-1">
           {latestReceipt && (
-            <div className="p-5 bg-white border border-[#1F352B] rounded-lg space-y-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#1F352B]">
+            <div className="p-5 bg-white border border-[#6B2D2B] rounded-lg space-y-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#6B2D2B]">
                 <Check className="w-4 h-4 shrink-0" />
                 <span>Inquiry {latestReceipt.referenceId} Received</span>
               </div>
@@ -212,7 +212,7 @@ export function InquiryDrawer({
               <button
                 type="button"
                 onClick={() => setLatestReceipt(null)}
-                className="text-xs font-medium text-[#1F352B] underline underline-offset-4 cursor-pointer"
+                className="text-xs font-medium text-[#6B2D2B] underline underline-offset-4 cursor-pointer"
               >
                 Start another inquiry
               </button>
@@ -237,7 +237,7 @@ export function InquiryDrawer({
             </div>
 
             {selectedServiceNote && (
-              <div className="p-3 bg-white border border-[#1F352B] rounded-md flex items-center justify-between gap-3 text-xs">
+              <div className="p-3 bg-white border border-[#6B2D2B] rounded-md flex items-center justify-between gap-3 text-xs">
                 <div>
                   <span className="font-semibold text-[#171715]">
                     Service Request:
@@ -354,7 +354,7 @@ export function InquiryDrawer({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Ama Mensah"
-                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
                 />
               </div>
               <div>
@@ -371,7 +371,7 @@ export function InquiryDrawer({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+232 76 442590"
-                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
                 />
               </div>
             </div>
@@ -391,7 +391,7 @@ export function InquiryDrawer({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="procurement@company.com"
-                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
                 />
               </div>
               <div>
@@ -412,7 +412,7 @@ export function InquiryDrawer({
                         | 'Hospitality / Mixed'
                     )
                   }
-                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                  className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
                 >
                   <option value="Residential Home">Residential Home</option>
                   <option value="Corporate Office">Corporate Office</option>
@@ -434,7 +434,7 @@ export function InquiryDrawer({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="City & installation timeline"
-                className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                className="w-full min-h-[40px] px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
               />
             </div>
 
@@ -451,14 +451,14 @@ export function InquiryDrawer({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Specify custom timber dimensions, bulk office seat counts, or showroom visit request..."
-                className="w-full px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                className="w-full px-3 py-2 text-sm bg-white border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[44px] px-5 py-2.5 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F352B] focus-visible:ring-offset-2"
+              className="w-full min-h-[44px] px-5 py-2.5 text-sm font-medium bg-[#6B2D2B] hover:bg-[#52211F] text-white rounded-md transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2D2B] focus-visible:ring-offset-2"
             >
               {submitting ? 'Submitting Inquiry...' : 'Send Quotation Inquiry'}
             </button>
@@ -484,7 +484,7 @@ export function InquiryDrawer({
                         · {rec.projectType} · {rec.submittedAt}
                       </span>
                     </div>
-                    <span className="font-medium text-[#1F352B] whitespace-nowrap">
+                    <span className="font-medium text-[#6B2D2B] whitespace-nowrap">
                       Logged
                     </span>
                   </div>

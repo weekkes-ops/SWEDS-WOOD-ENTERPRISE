@@ -168,7 +168,7 @@ export function DirectInquirySection({
               Contact:{' '}
               <a
                 href="tel:+23276442590"
-                className="font-medium text-[#1F352B] hover:underline underline-offset-4"
+                className="font-medium text-[#6B2D2B] hover:underline underline-offset-4"
               >
                 +232 76 442590
               </a>
@@ -180,7 +180,7 @@ export function DirectInquirySection({
         <div className="lg:col-span-7 bg-white border border-[#E4E1D8] rounded-lg p-6 sm:p-8">
           {confirmation ? (
             <div className="space-y-4 py-4">
-              <div className="flex items-center gap-2 text-base font-semibold text-[#1F352B]">
+              <div className="flex items-center gap-2 text-base font-semibold text-[#6B2D2B]">
                 <Check className="w-5 h-5 shrink-0" />
                 <span>
                   Project Inquiry {confirmation.referenceId} Submitted
@@ -197,7 +197,7 @@ export function DirectInquirySection({
               <button
                 type="button"
                 onClick={() => setConfirmation(null)}
-                className="min-h-[40px] px-4 py-2 text-sm font-medium border border-[#1F352B] text-[#1F352B] hover:bg-[#F1EFE9] rounded-md transition-colors cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-sm font-medium border border-[#6B2D2B] text-[#6B2D2B] hover:bg-[#F1EFE9] rounded-md transition-colors cursor-pointer"
               >
                 Submit Another Project Inquiry
               </button>
@@ -238,7 +238,7 @@ export function DirectInquirySection({
                           onClick={() => toggleCategory(cat)}
                           className={`min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             active
-                              ? 'bg-[#1F352B] border-[#1F352B] text-white'
+                              ? 'bg-[#6B2D2B] border-[#6B2D2B] text-white'
                               : 'bg-[#F8F7F4] border-[#E4E1D8] text-[#171715] hover:border-[#171715]'
                           }`}
                         >
@@ -263,7 +263,7 @@ export function DirectInquirySection({
                           onClick={() => toggleCategory(cat)}
                           className={`min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             active
-                              ? 'bg-[#1F352B] border-[#1F352B] text-white'
+                              ? 'bg-[#6B2D2B] border-[#6B2D2B] text-white'
                               : 'bg-[#F8F7F4] border-[#E4E1D8] text-[#171715] hover:border-[#171715]'
                           }`}
                         >
@@ -290,7 +290,7 @@ export function DirectInquirySection({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Your full name"
-                    className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                    className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
                   />
                 </div>
                 <div>
@@ -306,7 +306,7 @@ export function DirectInquirySection({
                     value={companyOrHome}
                     onChange={(e) => setCompanyOrHome(e.target.value)}
                     placeholder="Organization or city"
-                    className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                    className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
                   />
                 </div>
                 <div>
@@ -323,7 +323,7 @@ export function DirectInquirySection({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                    className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
                   />
                 </div>
                 <div>
@@ -340,7 +340,7 @@ export function DirectInquirySection({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+232 76 442590"
-                    className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                    className="w-full min-h-[40px] px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
                   />
                 </div>
               </div>
@@ -358,7 +358,7 @@ export function DirectInquirySection({
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder="Share estimated quantities (e.g. 12 workstations, 1 reception table, 2 beds) or desired wood finishes..."
-                  className="w-full px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#1F352B]"
+                  className="w-full px-3 py-2 text-sm bg-[#F8F7F4] border border-[#E4E1D8] rounded-md text-[#171715] focus:outline-none focus:border-[#6B2D2B]"
                 />
               </div>
 
@@ -369,7 +369,7 @@ export function DirectInquirySection({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-[44px] px-6 py-2.5 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F352B] focus-visible:ring-offset-2"
+                  className="min-h-[44px] px-6 py-2.5 text-sm font-medium bg-[#6B2D2B] hover:bg-[#52211F] text-white rounded-md transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2D2B] focus-visible:ring-offset-2"
                 >
                   {submitting ? 'Submitting...' : 'Request Project Quote'}
                 </button>

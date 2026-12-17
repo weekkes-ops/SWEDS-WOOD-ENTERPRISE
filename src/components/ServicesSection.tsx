@@ -110,7 +110,7 @@ function ServiceCard({
           <button
             type="button"
             onClick={onInquire}
-            className="min-h-[40px] px-4 py-2 text-xs font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F352B]"
+            className="min-h-[40px] px-4 py-2 text-xs font-medium bg-[#6B2D2B] hover:bg-[#52211F] text-white rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2D2B]"
           >
             <span>Inquire About Service</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

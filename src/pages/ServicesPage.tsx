@@ -75,7 +75,7 @@ export function ServicesPage({
                 e.preventDefault();
                 onNavigate('/admin');
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F352B] hover:underline underline-offset-4"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B2D2B] hover:underline underline-offset-4"
             >
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>
@@ -106,12 +106,12 @@ export function ServicesPage({
               </h2>
             </div>
             <a
-              href="/inquire"
+              href="/contact-us"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('/inquire');
+                onNavigate('/contact-us');
               }}
-              className="min-h-[42px] px-5 py-2 text-sm font-medium bg-[#1F352B] hover:bg-[#172820] text-white rounded-md inline-flex items-center gap-2 whitespace-nowrap self-start"
+              className="min-h-[42px] px-5 py-2 text-sm font-medium bg-[#6B2D2B] hover:bg-[#52211F] text-white rounded-md inline-flex items-center gap-2 whitespace-nowrap self-start"
             >
               <span>Request a Service Quote</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
